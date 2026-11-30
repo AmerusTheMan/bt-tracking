@@ -138,7 +138,7 @@ def new_scan():
                 (node_mac, device_mac, strength, time)
                 VALUES
                 (?, ?, ?, ?)    
-            """, (scan_data["node_mac"], device["device_mac"], device["strength"], int(device["time"])))
+            """, (scan_data["node_mac"].upper(), device["device_mac"], device["strength"], int(device["time"])))
     except sqlite3.IntegrityError as e:
         db.rollback()
         abort(406, "node_mac is not registered in database")
