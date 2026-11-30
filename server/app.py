@@ -103,7 +103,10 @@ def parse_scan_data():
 
 
 def get_local_binary_md5():
-    node_binary = open(app.config["node_binary_path"], "rb").read()
+    try:
+        node_binary = open(app.config["node_binary_path"], "rb").read()
+    except FileNotFoundError as e:
+        abort(404, "binary not found")
     return hashlib.md5(node_binary).hexdigest()
     
 
