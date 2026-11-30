@@ -40,12 +40,13 @@ def make_app():
 
     db.execute("""
         CREATE TABLE IF NOT EXISTS "nodes" (
+            "id"        INT,
             "node_mac"  TEXT UNIQUE,
+            "ip"        TEXT,
             "coord_x"   FLOAT,
             "coord_y"	FLOAT,
             "coord_z"	FLOAT,
-            "room"      INT,
-            "id"        INT,
+            "room"      TEXT,
             PRIMARY KEY("node_mac")
         );
     """)
@@ -83,6 +84,7 @@ def parse_scan_data():
 
     found_devices = request_data.get("found_devices", [])
     node_mac = request_data.get("node_mac", "")
+    node_ip = str(request.remote_addr)
     secret_key = request_data.get("secret_key", "")
 
     if not type(found_devices) == list: abort(406, "type of found devices must be list")
@@ -93,6 +95,7 @@ def parse_scan_data():
     data = {
         "found_devices": found_devices,
         "node_mac": node_mac,
+        "node_ip": node_ip,
         "secret_key": secret_key
     }
 
@@ -142,6 +145,8 @@ def new_scan():
     except AssertionError as e:
         db.rollback()
         abort(406, e)
+
+    db.execute("UPDATE nodes SET ip=? WHERE node_mac=?", (data["ip"], data["node_mac"]))
 
     db.commit()
     
