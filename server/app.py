@@ -42,7 +42,7 @@ def make_app():
         CREATE TABLE IF NOT EXISTS "nodes" (
             "id"        INT,
             "node_mac"  TEXT UNIQUE,
-            "ip"        TEXT,
+            "node_ip"   TEXT,
             "coord_x"   FLOAT,
             "coord_y"	FLOAT,
             "coord_z"	FLOAT,
@@ -149,7 +149,7 @@ def new_scan():
         db.rollback()
         abort(406, e)
 
-    db.execute("UPDATE nodes SET ip=? WHERE node_mac=?", (scan_data["ip"], scan_data["node_mac"]))
+    db.execute("UPDATE nodes SET node_ip=? WHERE node_mac=?", (scan_data["node_ip"], scan_data["node_mac"]))
 
     db.commit()
     
