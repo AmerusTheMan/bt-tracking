@@ -149,7 +149,7 @@ def new_scan():
         db.rollback()
         abort(406, e)
 
-    db.execute("UPDATE nodes SET node_ip=? WHERE node_mac=?", (scan_data["node_ip"], scan_data["node_mac"]))
+    db.execute("UPDATE nodes SET node_ip=? WHERE node_mac=?", (scan_data["node_ip"], scan_data["node_mac"].upper()))
 
     db.commit()
     
