@@ -155,7 +155,7 @@ void ble_upload(BLEScanResults *devices, int64_t ts) {
         SERVER_PORT
     );
 
-    char buffer[1024];
+    char buffer[2048];
 
     // JSON start and own device info
     String mac = WiFi.macAddress();
@@ -165,7 +165,7 @@ void ble_upload(BLEScanResults *devices, int64_t ts) {
         1024,
         "{\"node_mac\":\"%s\",\"secret_key\":\"%s\",\"found_devices\":[",
         mac.c_str(),
-        "super_password"
+        SECRET_AUTH
     ));
 
     // devices
@@ -186,8 +186,18 @@ void ble_upload(BLEScanResults *devices, int64_t ts) {
     // JSON end + end of transfer (known length)
     client.print("2\r\n]}\r\n0\r\n\r\n");
     client.flush();
-    client.stop();
+
     logger.println("[BLE] data sent");
+
+    client.setTimeout(3000);
+    size_t read = client.readBytes(buffer, 2048);
+    if (read > 0) {
+        logger.print("[BLE] upload response: ");
+        logger.write((uint8_t*)buffer, read);
+        logger.println("");
+    }
+
+    client.stop();
 }
 
 void ble_scan(int64_t ts) {
