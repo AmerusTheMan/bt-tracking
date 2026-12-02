@@ -45,7 +45,7 @@ def make_app():
             "coord_y"	FLOAT,
             "coord_z"	FLOAT,
             "room"      TEXT,
-            "last_time_update" INT,
+            "last_time_post" INT,
             PRIMARY KEY("node_mac")
         );
     """)
@@ -113,7 +113,7 @@ def get_local_binary_md5():
 
 def node_health_check():
     db = get_db()
-    down_nodes = db.execute("SELECT id, room, node_mac FROM nodes WHERE last_time_update<?", [int(time()-60*10)]).fetchall()
+    down_nodes = db.execute("SELECT id, room, node_mac FROM nodes WHERE last_time_post<?", [int(time()-60*10)]).fetchall()
     if down_nodes:
         url = 'https://ntfy.sector18.net/bt-track'
         data = f"The following nodes have not updated time for 10 minutes: \n{[f"{node["id"]}, {node["node_mac"]}, {node["room"]}\n" for node in down_nodes]}"
@@ -160,6 +160,7 @@ def new_scan():
         abort(406, e)
 
     db.execute("UPDATE nodes SET node_ip=? WHERE node_mac=?", (scan_data["node_ip"], scan_data["node_mac"].upper()))
+    db.execute("UPDATE nodes SET last_time_post=? WHERE node_ip=?", (int(time()), scan_data["node_ip"]))
 
     db.commit()
     
@@ -170,8 +171,6 @@ def new_scan():
 @app.route("/time", methods=["GET"])
 def send_time():
     db = get_db()
-    node_ip = request.remote_addr
-    db.execute("UPDATE nodes SET last_time_update=? WHERE node_ip=?", (int(time()), node_ip))
     db.commit()
     node_health_check()
     return str(round(time()*1000, 1))
