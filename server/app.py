@@ -114,7 +114,6 @@ def get_local_binary_md5():
 def node_health_check():
     db = get_db()
     down_nodes = db.execute("SELECT id, room, node_mac FROM nodes WHERE last_time_update<?", [int(time()-60*10)]).fetchall()
-    print(down_nodes)
     if down_nodes:
         url = 'https://ntfy.sector18.net/bt-track'
         data = f"The following nodes have not updated time for 10 minutes: \n{[f"{node["id"]}, {node["node_mac"]}, {node["room"]}\n" for node in down_nodes]}"
