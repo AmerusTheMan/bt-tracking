@@ -34,7 +34,6 @@ def make_app():
             REFERENCES nodes(node_mac)
         );
     """)
-    db.commit()
 
 
     db.execute("""
@@ -51,6 +50,7 @@ def make_app():
         );
     """)
 
+    db.commit()
 
     return app
 
@@ -173,6 +173,7 @@ def send_time():
     db = get_db()
     node_ip = request.remote_addr
     db.execute("UPDATE nodes SET last_time_update=? WHERE node_ip=?", (int(time()), node_ip))
+    db.commit()
     node_health_check()
     return str(round(time()*1000, 1))
 
